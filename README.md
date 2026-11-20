@@ -11,8 +11,8 @@ Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
 | Nombre | Rol principal | GitHub |
 |---|---|---|
-| [Dev A] | Autenticación, administración, despliegue | @usuario |
-| [Dev B] | Conversaciones, chat, asistente de IA | @usuario |
+| [Dev A] | Autenticación, administración, despliegue | @LuisDavid999 |
+| [Dev B] | Conversaciones, chat, asistente de IA | @paolomartine |
 
 ## Funcionalidades
 
