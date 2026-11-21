@@ -1,4 +1,6 @@
 
+import { getAIProvider } from "@/lib/ai";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -13,19 +15,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Simular el tiempo de respuesta del asistente (2 segundos)
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const provider = getAIProvider();
+    const reply = await provider.generateResponse(message);
 
-    return Response.json({
-      reply: `Esta es una respuesta simulada del asistente. Recibí tu mensaje: "${message}".`,
-    });
+    return Response.json({ reply });
   } catch (error) {
     console.error("Error en el endpoint de chat:", error);
 
     return Response.json(
       { error: "No se pudo procesar la solicitud." },
-      { status: 400 }
+      { status: 500 }
     );
   }
 }
-
