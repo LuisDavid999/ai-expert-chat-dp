@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Message = {
   id: number;
@@ -9,11 +9,94 @@ type Message = {
   content: string;
 };
 
+type Conversation = {
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt: string;
+};
+
 export default function ChatPage() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
+  async function loadConversations() {
+    try {
+      const response = await fetch("/api/conversations");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "No se pudieron cargar las conversaciones.");
+      }
+
+      setConversations(data.conversations || []);
+    } catch (error) {
+      console.error("Error cargando conversaciones:", error);
+    }
+  }
+
+  useEffect(() => {
+  let cancelled = false;
+
+  async function fetchConversations() {
+    try {
+      const response = await fetch("/api/conversations");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "No se pudieron cargar las conversaciones."
+        );
+      }
+
+      if (!cancelled) {
+        setConversations(data.conversations || []);
+      }
+    } catch (error) {
+      console.error("Error cargando conversaciones:", error);
+    }
+  }
+
+  void fetchConversations();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
+  async function selectConversation(id: string) {
+    if (isLoading) return;
+
+    try {
+      setError("");
+
+      const response = await fetch(`/api/conversations/${id}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "No se pudo cargar la conversación.");
+      }
+
+      setActiveConversationId(id);
+      setMessages(data.conversation.messages);
+    } catch (error) {
+      console.error(error);
+      setError("No fue posible cargar la conversación.");
+    }
+  }
+
+  function newConversation() {
+    if (isLoading) return;
+
+    setActiveConversationId(null);
+    setMessages([]);
+    setMessage("");
+    setError("");
+  }
 
   async function handleSend(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,19 +114,73 @@ export default function ChatPage() {
     setMessages((previous) => [...previous, newMessage]);
     setMessage("");
     setIsLoading(true);
+    setError("");
+
     try {
+      let conversationId = activeConversationId;
+
+      // Crear conversación si es el primer mensaje
+      if (!conversationId) {
+        const createResponse = await fetch("/api/conversations", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ message: userMessage }),
+        });
+
+        const createData = await createResponse.json();
+
+        if (!createResponse.ok) {
+          throw new Error(createData.error || "No se pudo crear la conversación.");
+        }
+
+        conversationId = createData.conversation.id;
+
+        setActiveConversationId(conversationId);
+        setConversations((previous) => [
+          createData.conversation,
+          ...previous,
+        ]);
+      } else {
+        // Guardar el nuevo mensaje en la conversación existente
+        const saveResponse = await fetch(
+          `/api/conversations/${conversationId}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              role: "user",
+              content: userMessage,
+            }),
+          }
+        );
+
+        const saveData = await saveResponse.json();
+
+        if (!saveResponse.ok) {
+          throw new Error(saveData.error || "No se pudo guardar el mensaje.");
+        }
+      }
+
+      // Solicitar respuesta a Gemini con el historial
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message: userMessage }),
+        body: JSON.stringify({
+          message: userMessage,
+          conversationId,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Error al consultar el asistente");
+        throw new Error(data.error || "Error al consultar el asistente.");
       }
 
       const assistantMessage: Message = {
@@ -53,25 +190,21 @@ export default function ChatPage() {
       };
 
       setMessages((previous) => [...previous, assistantMessage]);
-    } catch (error) {
-      console.error(error);
 
-      setMessages((previous) => [
-        ...previous,
-        {
-          id: Date.now() + 2,
-          role: "assistant",
-          content: "No fue posible obtener una respuesta. Intenta nuevamente.",
-        },
-      ]);
-    }
-    finally {
+      await loadConversations();
+    } catch (error) {
+      console.error("Error enviando mensaje:", error);
+      setError(
+        error instanceof Error
+          ? error.message
+          : "No fue posible obtener una respuesta."
+      );
+    } finally {
       setIsLoading(false);
     }
   }
 
   return (
-
     <main className="flex h-screen bg-slate-950 text-white">
       <aside className="hidden w-72 border-r border-slate-800 p-5 md:block">
         <h1 className="mb-6 text-xl font-bold">
@@ -79,18 +212,33 @@ export default function ChatPage() {
         </h1>
 
         <button
-          onClick={() => {
-            setMessages([]);
-            setMessage("");
-          }}
-          className="w-full rounded-lg bg-slate-800 px-4 py-3 text-left text-white transition hover:bg-slate-700"
+          onClick={newConversation}
+          disabled={isLoading}
+          className="w-full rounded-lg bg-slate-800 px-4 py-3 text-left transition hover:bg-slate-700 disabled:opacity-50"
         >
           + Nueva conversación
         </button>
 
-        <p className="mt-8 text-sm text-slate-400">
+        <p className="mb-3 mt-8 text-sm text-slate-400">
           Historial de conversaciones
         </p>
+
+        <div className="flex flex-col gap-2">
+          {conversations.map((conversation) => (
+            <button
+              key={conversation.id}
+              onClick={() => selectConversation(conversation.id)}
+              disabled={isLoading}
+              className={`truncate rounded-lg px-3 py-2 text-left text-sm transition hover:bg-slate-800 ${
+                activeConversationId === conversation.id
+                  ? "bg-slate-800 text-white"
+                  : "text-slate-400"
+              }`}
+            >
+              {conversation.title}
+            </button>
+          ))}
+        </div>
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
@@ -99,7 +247,7 @@ export default function ChatPage() {
             Asistente de IA
           </h2>
           <p className="text-sm text-slate-400">
-            Tu asistente especializado
+            Tu asistente especializado en programación
           </p>
         </header>
 
@@ -117,29 +265,36 @@ export default function ChatPage() {
             messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex ${msg.role === "user"
-                  ? "justify-end"
-                  : "justify-start"
-                  }`}
+                className={`flex ${
+                  msg.role === "user"
+                    ? "justify-end"
+                    : "justify-start"
+                }`}
               >
                 <div
-                  className={`max-w-[80%] rounded-2xl p-4 ${msg.role === "user"
-                    ? "bg-blue-600"
-                    : "bg-slate-800"
-                    }`}
+                  className={`max-w-[80%] whitespace-pre-wrap rounded-2xl p-4 ${
+                    msg.role === "user"
+                      ? "bg-blue-600"
+                      : "bg-slate-800"
+                  }`}
                 >
                   {msg.content}
                 </div>
               </div>
             ))
-
-
           )}
+
           {isLoading && (
             <div className="flex justify-start">
               <div className="rounded-lg bg-slate-800 px-4 py-3 text-sm text-slate-300">
                 El asistente está escribiendo...
               </div>
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-300">
+              {error}
             </div>
           )}
         </div>
@@ -167,7 +322,7 @@ export default function ChatPage() {
             <button
               type="submit"
               disabled={isLoading || !message.trim()}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? "Enviando..." : "Enviar"}
             </button>
@@ -177,4 +332,3 @@ export default function ChatPage() {
     </main>
   );
 }
-
