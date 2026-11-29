@@ -3,7 +3,8 @@
 Aplicación web Full Stack tipo chat con un asistente de IA especializado en **programación y desarrollo de software**.
 Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
-- **Demo en producción:** [URL de Vercel — completar]
+- **Demo en producción:** https://ai-expert-chat-dp-8tco.vercel.app
+- **Repositorio de despliegue:** Vercel publica desde la [copia personal](https://github.com/LuisDavid999/ai-expert-chat-dp) del `main` de la organización
 - **Docente:** Juan Pablo Arango
 - **Entrega:** domingo 29 de noviembre de 2026, 11:59 PM
 
@@ -11,8 +12,8 @@ Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
 | Nombre | Rol principal | GitHub |
 |---|---|---|
-| [Dev A] | Autenticación, administración, despliegue | @LuisDavid999 |
-| [Dev B] | Conversaciones, chat, asistente de IA | @paolomartine |
+| Luis David Martínez Galindo (Dev A) | Autenticación, administración, despliegue | @LuisDavid999 |
+| Paolo Stevan Martínez Cardona (Dev B) | Conversaciones, chat, asistente de IA | @paolomartine |
 
 ## Funcionalidades
 
@@ -90,6 +91,16 @@ Ver [.env.example](.env.example). **Nunca** subir `.env` ni claves reales al rep
 
 Las variables `NEXT_PUBLIC_*` se fijan al compilar: si cambian, hay que volver a desplegar.
 
+### Actualizar producción
+
+El repositorio de la organización es el principal. La copia que usa Vercel no se actualiza sola: después de cada unión a `main`, con el remoto `personal` configurado:
+
+```bash
+git remote add personal https://github.com/LuisDavid999/ai-expert-chat-dp.git   # solo la primera vez
+git fetch origin
+git push personal origin/main:main
+```
+
 ## Credenciales de demostración
 
-[Usuario ADMIN y USER de prueba — completar solo con cuentas de demo, nunca credenciales reales]
+Las credenciales de las cuentas de demo (ADMIN y USER) se entregan al docente por un canal privado. No se publican en el repositorio.
