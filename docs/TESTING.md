@@ -103,7 +103,7 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 | Acceso sin sesión a `/account` y a la API | Compilación de producción en local | Redirige a `/login` y responde 401 |
 | Formulario a 375 px: confirmación distinta, error y éxito | Página temporal con respuestas simuladas | Correcto |
 
-**Prueba real:** el 29 de noviembre el equipo confirmó que el cambio funciona en local contra Supabase. Falta comprobarlo en producción.
+**Prueba real:** el 29 de noviembre el equipo confirmó que el cambio funciona en local y en producción.
 
 ### Contraseña olvidada
 
@@ -113,7 +113,7 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 | Páginas y API sin sesión | Compilación de producción en local | Correcto |
 | Inicio de sesión y solicitud a 375 px | Navegador local, envío simulado | Correcto |
 
-**Pendiente:** recibir un correo real, abrir el enlace y fijar la contraseña nueva.
+**Prueba real:** el 29 de noviembre el equipo confirmó que la recuperación funciona en producción.
 
 ## 3. Pruebas en producción
 
@@ -131,6 +131,8 @@ Aplicación: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). La 
 | Historial tras recargar la página | ✔ | [07](evidencia/07-historial-tras-recargar.jpg) |
 | Eliminar conversación | ✔ | [13](evidencia/13-antes-de-eliminar.jpg), [14](evidencia/14-despues-de-eliminar.jpg) |
 | Panel de administración | ✔ | [08](evidencia/08-admin-estadisticas-y-usuarios.jpg), [09](evidencia/09-admin-configuracion-asistente.jpg) |
+| Cambio de contraseña | ✔ | |
+| Recuperación de contraseña por correo | ✔ | |
 | Vista en móvil (emulada) | ✔ | [10](evidencia/10-movil-historial.jpg), [11](evidencia/11-movil-chat.jpg) |
 
 ### Sin sesión
@@ -140,6 +142,7 @@ No incluye acceso a la base de datos ni a Gemini, que requieren sesión.
 | Caso | Resultado |
 |---|---|
 | Páginas públicas, redirecciones, API sin sesión y validación de entrada | 18/18 |
+| Repetición tras publicar el cambio y la recuperación de contraseña | 18/18 |
 | Funciones de la API en la región `pdx1` | Correcto |
 | Valores secretos en las páginas y archivos públicos revisados | Ninguno encontrado |
 | HTTPS estricto (HSTS) | Activo |
