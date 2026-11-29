@@ -61,8 +61,8 @@ Se ejecutaron con scripts temporales que no forman parte del repositorio. Las pr
 | Ruta privada sin sesión | Redirige a login | Correcto (307 a `/login`) |
 | API privada sin sesión | 401 | Correcto |
 | USER abre `/admin` | Redirección | Correcto, también en producción con sesión real |
-| USER llama `/api/admin/*` | 403 | Correcto en las 5 operaciones (sesión simulada) |
-| USER lee conversación ajena | 404 | Correcto |
+| USER llama `/api/admin/*` | 403 | Correcto en las 5 operaciones (sesión simulada); en producción, las tres lecturas (`GET`) |
+| USER lee conversación ajena | 404 | Correcto, también en producción |
 | USER escribe en conversación ajena | 404 sin guardar | Correcto |
 | USER borra conversación ajena | 404 | Correcto |
 | ADMIN cambia rol de usuario | Aplica en la siguiente petición | Correcto |
@@ -95,11 +95,27 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 | Enlace `javascript:` | Se anula |
 | Imágenes externas | No se cargan |
 
-### Producción sin sesión
+## 3. Pruebas en producción
 
-URL: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). No incluye acceso a la base de datos ni a Gemini, que requieren sesión.
+Aplicación: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). La dirección cambió durante ese día: las capturas 01 a 12 y sus pruebas se hicieron en la dirección anterior; las capturas 13 a 15 y la repetición de las pruebas sin sesión, en la actual.
 
-La dirección cambió durante ese día: las capturas y las pruebas con sesión anteriores se hicieron en la dirección previa, y las pruebas sin sesión se repitieron en la actual.
+### Lista de verificación
+
+| Caso | Resultado | Captura |
+|---|---|---|
+| Registro y confirmación de correo | ✔ | [15](evidencia/15-cuenta-nueva-tras-registro.jpg) |
+| Inicio de sesión | ✔ | |
+| Cierre de sesión | ✔ | |
+| USER intenta abrir `/admin` | ✔ | [12](evidencia/12-usuario-sin-acceso-a-admin.jpg) |
+| Crear conversación y recibir respuesta | ✔ | [05](evidencia/05-chat-respuesta-con-formato.jpg) |
+| Historial tras recargar la página | ✔ | [07](evidencia/07-historial-tras-recargar.jpg) |
+| Eliminar conversación | ✔ | [13](evidencia/13-antes-de-eliminar.jpg), [14](evidencia/14-despues-de-eliminar.jpg) |
+| Panel de administración | ✔ | [08](evidencia/08-admin-estadisticas-y-usuarios.jpg), [09](evidencia/09-admin-configuracion-asistente.jpg) |
+| Vista en móvil (emulada) | ✔ | [10](evidencia/10-movil-historial.jpg), [11](evidencia/11-movil-chat.jpg) |
+
+### Sin sesión
+
+No incluye acceso a la base de datos ni a Gemini, que requieren sesión.
 
 | Caso | Resultado |
 |---|---|
@@ -108,9 +124,41 @@ La dirección cambió durante ese día: las capturas y las pruebas con sesión a
 | Valores secretos en las páginas y archivos públicos revisados | Ninguno encontrado |
 | HTTPS estricto (HSTS) | Activo |
 
-## 3. Pruebas funcionales en el navegador
+### Permisos con sesión real de USER
 
-### Capturas en producción
+Solo se hicieron lecturas (`GET`).
+
+| Petición | Respuesta |
+|---|---|
+| Lista de conversaciones y conversación propia | 200, solo las suyas |
+| Conversación del ADMIN | 404 |
+| `/api/admin/users`, `/api/admin/assistant`, `/api/admin/stats` | 403 |
+| Abrir `/admin` | Redirige a `/chat` |
+
+### Eliminación
+
+Se creó una conversación de prueba con el usuario normal y se eliminó desde la interfaz.
+
+| Comprobación | Resultado |
+|---|---|
+| La aplicación pide confirmación | Correcto (el aviso se aceptó automáticamente durante la prueba) |
+| Desaparece del historial, también tras recargar | Correcto |
+| Consultarla de nuevo | 404 |
+| Base de datos: conversación y sus 2 mensajes | Eliminados; las demás conversaciones intactas |
+
+### Registro
+
+| Comprobación | Resultado |
+|---|---|
+| Se envía el correo y la cuenta queda confirmada | Correcto |
+| Ingreso desde el formulario | Correcto |
+| Se crea el perfil en el primer ingreso con rol `USER` | Correcto |
+| La cuenta nueva no ve conversaciones ajenas | Correcto (0 conversaciones) |
+| La API de administración con esta cuenta | 403 |
+
+Se probó con una sola dirección. Supabase documenta que su correo integrado tiene restricciones de destinatarios y de cantidad.
+
+### Capturas
 
 | Captura | Qué muestra |
 |---|---|
@@ -125,60 +173,9 @@ La dirección cambió durante ese día: las capturas y las pruebas con sesión a
 | [09](evidencia/09-admin-configuracion-asistente.jpg) | Configuración del asistente |
 | [10](evidencia/10-movil-historial.jpg) | Historial desplegable en móvil |
 | [11](evidencia/11-movil-chat.jpg) | Chat en móvil |
-
 | [12](evidencia/12-usuario-sin-acceso-a-admin.jpg) | Usuario normal: sin enlace de administración; tras abrir `/admin` queda en el chat y solo ve su historial |
-| [13](evidencia/13-antes-de-eliminar.jpg) | Conversación de prueba antes de eliminarla (dirección actual) |
+| [13](evidencia/13-antes-de-eliminar.jpg) | Conversación de prueba antes de eliminarla |
 | [14](evidencia/14-despues-de-eliminar.jpg) | Tras eliminarla y recargar, permanece solo la otra conversación |
 | [15](evidencia/15-cuenta-nueva-tras-registro.jpg) | Cuenta recién registrada: sin conversaciones ni administración (nombre ocultado antes de capturar) |
 
 Las capturas de móvil usan un tamaño de pantalla emulado de 375 px. En la 08 los correos se ocultaron antes de capturar.
-
-### Permisos en producción con sesión real de USER
-
-Solo se hicieron lecturas (`GET`).
-
-| Petición | Respuesta |
-|---|---|
-| Lista de conversaciones y conversación propia | 200, solo las suyas |
-| Conversación del ADMIN | 404 |
-| `/api/admin/users`, `/api/admin/assistant`, `/api/admin/stats` | 403 |
-| Abrir `/admin` | Redirige a `/chat` |
-
-### Eliminación en producción
-
-Se creó una conversación de prueba con el usuario normal y se eliminó desde la interfaz.
-
-| Comprobación | Resultado |
-|---|---|
-| La aplicación pide confirmación | Correcto (el aviso se aceptó automáticamente durante la prueba) |
-| Desaparece del historial, también tras recargar | Correcto |
-| Consultarla de nuevo | 404 |
-| Base de datos: conversación y sus 2 mensajes | Eliminados; las demás conversaciones intactas |
-
-### Registro en producción
-
-| Comprobación | Resultado |
-|---|---|
-| Se envía el correo y la cuenta queda confirmada | Correcto |
-| Ingreso desde el formulario | Correcto |
-| Se crea el perfil en el primer ingreso con rol `USER` | Correcto |
-| La cuenta nueva no ve conversaciones ajenas | Correcto (0 conversaciones) |
-| La API de administración con esta cuenta | 403 |
-
-Se probó con una sola dirección. Supabase documenta que su correo integrado tiene restricciones de destinatarios y de cantidad.
-
-### Lista de verificación
-
-Los casos con ✔ se comprobaron en producción el 29 de noviembre. Los demás están pendientes.
-
-| Caso | Local | Producción | Captura |
-|---|---|---|---|
-| Registro y confirmación de correo | ☐ | ✔ | [15](evidencia/15-cuenta-nueva-tras-registro.jpg) |
-| Inicio de sesión | ☐ | ✔ | |
-| Cierre de sesión | ☐ | ✔ | |
-| USER intenta abrir `/admin` | ☐ | ✔ | [12](evidencia/12-usuario-sin-acceso-a-admin.jpg) |
-| Crear conversación y recibir respuesta | ☐ | ✔ | [05](evidencia/05-chat-respuesta-con-formato.jpg) |
-| Historial tras recargar la página | ☐ | ✔ | [07](evidencia/07-historial-tras-recargar.jpg) |
-| Eliminar conversación | ☐ | ✔ | [13](evidencia/13-antes-de-eliminar.jpg), [14](evidencia/14-despues-de-eliminar.jpg) |
-| Panel de administración | ☐ | ✔ | [08](evidencia/08-admin-estadisticas-y-usuarios.jpg), [09](evidencia/09-admin-configuracion-asistente.jpg) |
-| Vista en móvil (emulada) | ☐ | ✔ | [10](evidencia/10-movil-historial.jpg), [11](evidencia/11-movil-chat.jpg) |
