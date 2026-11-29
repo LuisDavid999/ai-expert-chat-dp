@@ -3,7 +3,7 @@
 Aplicación web Full Stack tipo chat con un asistente de IA especializado en **programación y desarrollo de software**.
 Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
-- **Demo en producción:** https://ai-expert-chat-dp-8tco.vercel.app
+- **Demo en producción:** https://ai-expert-chat-dp.vercel.app
 - **Repositorio de despliegue:** Vercel publica desde la [copia personal](https://github.com/LuisDavid999/ai-expert-chat-dp) del `main` de la organización
 - **Docente:** Juan Pablo Arango
 - **Entrega:** domingo 29 de noviembre de 2026, 11:59 PM
