@@ -226,7 +226,7 @@ Se envían los últimos **N mensajes** anteriores (`AI_CONTEXT_MESSAGES`, 10 por
 
 ## 9. Pruebas
 
-Se probaron el acceso sin sesión (19/19), conversaciones y chat (12/12), administración (14/14), el proveedor con la red simulada (6/6) y 11 preguntas reales al asistente. Faltan las pruebas manuales en el navegador y no hay pruebas automatizadas en el repositorio. Detalle en [docs/TESTING.md](docs/TESTING.md).
+Se probaron el acceso sin sesión (19/19), conversaciones y chat (12/12), administración (14/14), el proveedor con la red simulada (6/6) y 11 preguntas reales al asistente. En producción se comprobaron el chat, el historial, el panel y los permisos con sesión real; quedan pendientes el registro con confirmación de correo y la eliminación. No hay pruebas automatizadas en el repositorio. Detalle en [docs/TESTING.md](docs/TESTING.md).
 
 ## 10. Despliegue
 

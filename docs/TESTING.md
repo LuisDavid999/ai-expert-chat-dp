@@ -60,7 +60,7 @@ Se ejecutaron con scripts temporales que no forman parte del repositorio. Las pr
 |---|---|---|
 | Ruta privada sin sesión | Redirige a login | Correcto (307 a `/login`) |
 | API privada sin sesión | 401 | Correcto |
-| USER abre `/admin` | Redirección | Correcto en la página, con sesión simulada. Falta con sesión real |
+| USER abre `/admin` | Redirección | Correcto, también en producción con sesión real |
 | USER llama `/api/admin/*` | 403 | Correcto en las 5 operaciones (sesión simulada) |
 | USER lee conversación ajena | 404 | Correcto |
 | USER escribe en conversación ajena | 404 sin guardar | Correcto |
@@ -95,17 +95,62 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 | Enlace `javascript:` | Se anula |
 | Imágenes externas | No se cargan |
 
+### Producción sin sesión
+
+URL: https://ai-expert-chat-dp-8tco.vercel.app (29 de noviembre de 2026). No incluye acceso a la base de datos ni a Gemini, que requieren sesión.
+
+| Caso | Resultado |
+|---|---|
+| Páginas públicas, redirecciones, API sin sesión y validación de entrada | 18/18 |
+| Funciones de la API en la región `pdx1` | Correcto |
+| Valores secretos en las páginas y archivos públicos revisados | Ninguno encontrado |
+| HTTPS estricto (HSTS) | Activo |
+
 ## 3. Pruebas funcionales en el navegador
 
-**Pendientes.** Marcar cada una y guardar la captura en `docs/evidencia/`.
+### Capturas en producción
+
+| Captura | Qué muestra |
+|---|---|
+| [01](evidencia/01-landing-escritorio.jpg) | Portada en escritorio |
+| [02](evidencia/02-landing-movil.jpg) | Portada en móvil |
+| [03](evidencia/03-registro.jpg) | Formulario de registro |
+| [04](evidencia/04-admin-sin-sesion-redirige-a-login.jpg) | Al abrir `/admin` sin sesión se llega al inicio de sesión |
+| [05](evidencia/05-chat-respuesta-con-formato.jpg) | Respuesta real de Gemini con formato |
+| [06](evidencia/06-chat-fuera-de-la-especialidad.jpg) | Rechazo de una consulta fuera de la especialidad |
+| [07](evidencia/07-historial-tras-recargar.jpg) | Conversación recuperada tras recargar la página |
+| [08](evidencia/08-admin-estadisticas-y-usuarios.jpg) | Estadísticas, usuarios y roles (correos ocultos) |
+| [09](evidencia/09-admin-configuracion-asistente.jpg) | Configuración del asistente |
+| [10](evidencia/10-movil-historial.jpg) | Historial desplegable en móvil |
+| [11](evidencia/11-movil-chat.jpg) | Chat en móvil |
+
+| [12](evidencia/12-usuario-sin-acceso-a-admin.jpg) | Usuario normal: sin enlace de administración; tras abrir `/admin` queda en el chat y solo ve su historial |
+
+Las capturas de móvil usan un tamaño de pantalla emulado de 375 px. En la 08 los correos se ocultaron antes de capturar.
+
+### Permisos en producción con sesión real de USER
+
+Solo se hicieron lecturas (`GET`).
+
+| Petición | Respuesta |
+|---|---|
+| Lista de conversaciones y conversación propia | 200, solo las suyas |
+| Conversación del ADMIN | 404 |
+| `/api/admin/users`, `/api/admin/assistant`, `/api/admin/stats` | 403 |
+| Abrir `/admin` | Redirige a `/chat` |
+
+### Lista de verificación
+
+Los casos con ✔ se comprobaron en producción el 29 de noviembre. Los demás están pendientes.
 
 | Caso | Local | Producción | Captura |
 |---|---|---|---|
 | Registro y confirmación de correo | ☐ | ☐ | |
-| Inicio y cierre de sesión | ☐ | ☐ | |
-| USER intenta abrir `/admin` | ☐ | ☐ | |
-| Crear conversación y recibir respuesta | ☐ | ☐ | |
-| Historial tras recargar la página | ☐ | ☐ | |
+| Inicio de sesión | ☐ | ✔ | |
+| Cierre de sesión | ☐ | ✔ | |
+| USER intenta abrir `/admin` | ☐ | ✔ | [12](evidencia/12-usuario-sin-acceso-a-admin.jpg) |
+| Crear conversación y recibir respuesta | ☐ | ✔ | [05](evidencia/05-chat-respuesta-con-formato.jpg) |
+| Historial tras recargar la página | ☐ | ✔ | [07](evidencia/07-historial-tras-recargar.jpg) |
 | Eliminar conversación | ☐ | ☐ | |
-| Panel: estadísticas, roles y asistente | ☐ | ☐ | |
-| Vista en móvil | ☐ | ☐ | |
+| Panel de administración | ☐ | ✔ | [08](evidencia/08-admin-estadisticas-y-usuarios.jpg), [09](evidencia/09-admin-configuracion-asistente.jpg) |
+| Vista en móvil (emulada) | ☐ | ✔ | [10](evidencia/10-movil-historial.jpg), [11](evidencia/11-movil-chat.jpg) |
