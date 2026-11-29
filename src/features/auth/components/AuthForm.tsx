@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type Props = { mode: "login" | "register" };
+type Props = { mode: "login" | "register"; initialNotice?: string };
 
 const inputClass =
   "w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500";
 
-export function AuthForm({ mode }: Props) {
+export function AuthForm({ mode, initialNotice = "" }: Props) {
   const isRegister = mode === "register";
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(initialNotice);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -100,6 +100,15 @@ export function AuthForm({ mode }: Props) {
             />
           </label>
 
+          {!isRegister && (
+            <Link
+              href="/forgot-password"
+              className="self-end text-sm text-blue-400 hover:underline"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          )}
+
           {error && (
             <p
               role="alert"
@@ -111,7 +120,7 @@ export function AuthForm({ mode }: Props) {
           {notice && (
             <p
               role="status"
-              className="rounded-lg border border-emerald-800 bg-emerald-950 p-3 text-sm text-emerald-300"
+              className="rounded-lg border border-sky-800 bg-sky-950 p-3 text-sm text-sky-200"
             >
               {notice}
             </p>

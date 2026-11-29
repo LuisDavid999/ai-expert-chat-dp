@@ -4,7 +4,7 @@ import { LogoutButton } from "./LogoutButton";
 
 export function Navbar({ user }: { user: SessionUser }) {
   return (
-    <nav className="flex items-center gap-4 whitespace-nowrap border-b border-slate-800 bg-slate-950 px-4 py-3 text-sm text-white sm:px-5">
+    <nav className="flex shrink-0 items-center gap-3 overflow-x-auto whitespace-nowrap border-b border-slate-800 bg-slate-950 px-3 py-3 text-sm text-white sm:gap-4 sm:px-5">
       {/* En móvil se omite la marca: el enlace "Chat" lleva al mismo sitio. */}
       <Link href="/chat" className="hidden font-bold sm:block">
         AI Expert Chat
@@ -17,6 +17,9 @@ export function Navbar({ user }: { user: SessionUser }) {
           Administración
         </Link>
       )}
+      <Link href="/account" className="text-slate-300 hover:text-white">
+        Cuenta
+      </Link>
       <span className="ml-auto hidden truncate text-slate-400 sm:block">
         {user.name}
       </span>
