@@ -27,8 +27,8 @@ Equipo de 2 personas. Cada una es dueña de funcionalidades completas (ver `docs
 ## Propiedad por funcionalidad
 | Funcionalidad | Dueño | Carpeta principal |
 |---|---|---|
-| Autenticación y roles | Dev A | `src/features/auth`, `src/middleware.ts` |
-| Administración | Dev A | `src/features/admin`, `src/app/(dashboard)/admin` |
+| Autenticación y roles | Dev A | `src/features/auth`, `src/proxy.ts` |
+| Administración | Dev A | `src/features/admin`, `src/app/(app)/admin` |
 | Despliegue y seguridad | Dev A | `.github`, configuración de Vercel |
 | Conversaciones e historial | Dev B | `src/features/conversations` |
 | Chat | Dev B | `src/features/chat` |

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MarkdownMessage } from "@/features/chat/components/MarkdownMessage";
 
 type Message = {
   id: string;
@@ -21,6 +22,19 @@ export default function ChatPage() {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  // Solo afecta a pantallas pequeñas; en escritorio el historial siempre se ve.
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isHistoryOpen) return;
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsHistoryOpen(false);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isHistoryOpen]);
 
   async function loadConversations() {
     try {
@@ -220,13 +234,38 @@ export default function ChatPage() {
 
   return (
     <main className="flex min-h-0 flex-1 bg-slate-950 text-white">
-      <aside className="hidden w-72 border-r border-slate-800 p-5 md:block">
-        <h1 className="mb-6 text-xl font-bold">
-          AI Expert Chat
-        </h1>
+      {isHistoryOpen && (
+        <button
+          type="button"
+          aria-label="Cerrar historial"
+          onClick={() => setIsHistoryOpen(false)}
+          className="fixed inset-0 z-20 bg-black/60 md:hidden"
+        />
+      )}
+
+      <aside
+        id="history"
+        className={`fixed inset-y-0 left-0 z-30 w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-slate-950 p-5 md:static md:z-auto md:flex ${
+          isHistoryOpen ? "flex" : "hidden"
+        }`}
+      >
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <h1 className="text-xl font-bold">AI Expert Chat</h1>
+          <button
+            type="button"
+            aria-label="Cerrar historial"
+            onClick={() => setIsHistoryOpen(false)}
+            className="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-800 md:hidden"
+          >
+            ✕
+          </button>
+        </div>
 
         <button
-          onClick={newConversation}
+          onClick={() => {
+            newConversation();
+            setIsHistoryOpen(false);
+          }}
           disabled={isLoading}
           className="w-full rounded-lg bg-slate-800 px-4 py-3 text-left transition hover:bg-slate-700 disabled:opacity-50"
         >
@@ -237,7 +276,7 @@ export default function ChatPage() {
           Historial de conversaciones
         </p>
 
-        <div className="flex max-h-[calc(100%-10rem)] flex-col gap-2 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
           {conversations.map((conversation) => (
             <div
               key={conversation.id}
@@ -248,7 +287,10 @@ export default function ChatPage() {
               }`}
             >
               <button
-                onClick={() => selectConversation(conversation.id)}
+                onClick={() => {
+                  void selectConversation(conversation.id);
+                  setIsHistoryOpen(false);
+                }}
                 disabled={isLoading}
                 className="min-w-0 flex-1 truncate px-3 py-2 text-left"
               >
@@ -269,16 +311,27 @@ export default function ChatPage() {
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b border-slate-800 p-5">
-          <h2 className="text-lg font-semibold">
-            Asistente de IA
-          </h2>
-          <p className="text-sm text-slate-400">
-            Tu asistente especializado en programación
-          </p>
+        <header className="flex items-center gap-3 border-b border-slate-800 p-4 md:p-5">
+          <button
+            type="button"
+            onClick={() => setIsHistoryOpen(true)}
+            aria-controls="history"
+            aria-expanded={isHistoryOpen}
+            className="shrink-0 whitespace-nowrap rounded-lg bg-slate-800 px-3 py-2 text-sm hover:bg-slate-700 md:hidden"
+          >
+            ☰ Historial
+          </button>
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold">
+              Asistente de IA
+            </h2>
+            <p className="truncate text-sm text-slate-400">
+              Tu asistente especializado en programación
+            </p>
+          </div>
         </header>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-6">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
           {messages.length === 0 ? (
             <div className="m-auto text-center">
               <h2 className="mb-3 text-2xl font-bold">
@@ -299,13 +352,17 @@ export default function ChatPage() {
                 }`}
               >
                 <div
-                  className={`max-w-[80%] whitespace-pre-wrap rounded-2xl p-4 ${
+                  className={`min-w-0 max-w-[90%] break-words rounded-2xl p-4 md:max-w-[80%] ${
                     msg.role === "user"
-                      ? "bg-blue-600"
+                      ? "whitespace-pre-wrap bg-blue-600"
                       : "bg-slate-800"
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === "user" ? (
+                    msg.content
+                  ) : (
+                    <MarkdownMessage content={msg.content} />
+                  )}
                 </div>
               </div>
             ))
@@ -328,7 +385,7 @@ export default function ChatPage() {
 
         <form
           onSubmit={handleSend}
-          className="border-t border-slate-800 p-5"
+          className="border-t border-slate-800 p-3 md:p-5"
         >
           <div className="mx-auto flex max-w-3xl gap-3">
             <textarea
@@ -343,7 +400,7 @@ export default function ChatPage() {
               placeholder="Escribe tu mensaje..."
               maxLength={4000}
               rows={Math.min(Math.max(message.split("\n").length, 1), 5)}
-              className="flex-1 resize-none rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
+              className="min-w-0 flex-1 resize-none rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
               disabled={isLoading}
             />
 
