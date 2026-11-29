@@ -95,6 +95,26 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 | Enlace `javascript:` | Se anula |
 | Imágenes externas | No se cargan |
 
+### Cambio de contraseña
+
+| Grupo | Método | Resultado |
+|---|---|---|
+| API: sin sesión, entradas inválidas, contraseña actual incorrecta, límite, éxito y fallos | Supabase y base simulados | 8/8 |
+| Acceso sin sesión a `/account` y a la API | Compilación de producción en local | Redirige a `/login` y responde 401 |
+| Formulario a 375 px: confirmación distinta, error y éxito | Página temporal con respuestas simuladas | Correcto |
+
+**Prueba real:** el 29 de noviembre el equipo confirmó que el cambio funciona en local contra Supabase. Falta comprobarlo en producción.
+
+### Contraseña olvidada
+
+| Grupo | Método | Resultado |
+|---|---|---|
+| Solicitud, permiso firmado, restablecimiento y retorno del enlace | Red, base y cookies simuladas; incluye un recorrido con la librería real de Supabase | 14/14 |
+| Páginas y API sin sesión | Compilación de producción en local | Correcto |
+| Inicio de sesión y solicitud a 375 px | Navegador local, envío simulado | Correcto |
+
+**Pendiente:** recibir un correo real, abrir el enlace y fijar la contraseña nueva.
+
 ## 3. Pruebas en producción
 
 Aplicación: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). La dirección cambió durante ese día: las capturas 01 a 12 y sus pruebas se hicieron en la dirección anterior; las capturas 13 a 15 y la repetición de las pruebas sin sesión, en la actual.

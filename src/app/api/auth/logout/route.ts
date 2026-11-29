@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { RECOVERY_COOKIE } from "@/features/auth/recovery";
 import { errorResponse } from "@/lib/http";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,6 +9,8 @@ export async function POST() {
     const { error } = await supabase.auth.signOut({ scope: "local" });
 
     if (error) throw error;
+
+    (await cookies()).delete(RECOVERY_COOKIE);
 
     return Response.json({ ok: true });
   } catch (error) {

@@ -110,7 +110,10 @@ Los errores tienen la forma `{ "error": "mensaje" }`. Cualquier ruta puede respo
 | `POST /api/auth/register` | Público | `{name, email, password}` | 201 `{needsConfirmation}` | 400, 429 |
 | `POST /api/auth/login` | Público | `{email, password}` | 200 `{ok}` | 400, 401, 429, 502 |
 | `POST /api/auth/logout` | Público | — | 200 `{ok}` | |
-| `GET /api/auth/callback` | Público | `?code=` | Redirige a `/chat` o `/login` | |
+| `GET /api/auth/callback` | Público | `?code=` | Redirige a `/chat`, `/reset-password` o `/login` | |
+| `POST /api/auth/forgot-password` | Público | `{email}` | 200 `{ok}`, exista o no la cuenta | 400 |
+| `POST /api/auth/reset-password` | Enlace de recuperación | `{newPassword, confirmPassword}` | 200 `{ok}` | 400, 401, 403, 429, 502 |
+| `POST /api/auth/password` | USER | `{currentPassword, newPassword, confirmPassword}` | 200 `{ok, otherSessionsClosed}` | 400, 401, 429, 502 |
 | `GET /api/conversations` | USER | — | `{conversations}` propias | 401 |
 | `POST /api/conversations` | USER | `{title}` | 201 `{conversation}` | 400, 401 |
 | `GET /api/conversations/[id]` | Dueño | — | `{conversation}` con mensajes | 401, 404 |
@@ -130,7 +133,9 @@ Una conversación ajena responde **404**, igual que una inexistente, para no rev
 - **`getSession()`:** valida el usuario con Supabase y lee su perfil y rol de la base en cada petición.
 - **`requireUser()` / `requireRole()`:** usadas en las API; responden 401 o 403.
 - **`requirePageUser()`:** usada en las páginas; redirige.
-- **`proxy.ts`:** sin sesión, `/chat` y `/admin` van a `/login`; con sesión, `/login` y `/register` van a `/chat`; sin rol ADMIN, `/admin` va a `/chat`.
+- **`proxy.ts`:** sin sesión, `/chat`, `/admin` y `/account` van a `/login`; con sesión, `/login` y `/register` van a `/chat`; sin rol ADMIN, `/admin` va a `/chat`.
+- **Cambio de contraseña:** en `/account`. El servidor toma el correo de la sesión, verifica la contraseña actual, guarda la nueva (mínimo 8 caracteres y distinta) y cierra las demás sesiones.
+- **Contraseña olvidada:** `/forgot-password` pide el enlace a Supabase y responde igual exista o no la cuenta. Al abrirlo, `/api/auth/callback` reconoce que es de recuperación y entrega una cookie `httpOnly` firmada (HMAC), válida 15 minutos y ligada al usuario. Solo con ella `/reset-password` permite fijar una contraseña sin la anterior; al hacerlo se borra y se cierran todas las sesiones.
 - **Primer ADMIN:** lo crea `npm run db:seed`.
 
 | Acción | Visitante | USER | ADMIN |
@@ -138,6 +143,7 @@ Una conversación ajena responde **404**, igual que una inexistente, para no rev
 | Ver la landing | Sí | Sí | Sí |
 | Registrarse e ingresar | Sí | — | — |
 | Chatear y gestionar sus conversaciones | No | Sí | Sí |
+| Cambiar su contraseña | No | Sí | Sí |
 | Ver conversaciones ajenas | No | No | No |
 | Gestionar usuarios y roles | No | No | Sí (excepto el propio) |
 | Configurar el asistente | No | No | Sí |
@@ -213,6 +219,7 @@ Se envían los últimos **N mensajes** anteriores (`AI_CONTEXT_MESSAGES`, 10 por
 
 - **Secretos:** solo en variables de entorno del servidor; `.env` está ignorado por git. La clave *secret* de Supabase solo la usa el seed.
 - **Entrada:** validación con zod y límites de longitud.
+- **Recuperación:** la cookie se firma con una clave derivada del secreto `DATABASE_URL`; no requiere variables nuevas.
 - **Autorización:** en cada API Route, además de la protección de páginas.
 - **Salida del modelo:** las respuestas se muestran con Markdown (`react-markdown` y tablas GFM) sin interpretar HTML; se descartan las imágenes y los enlaces `javascript:`. Los mensajes del usuario se muestran como texto.
 - **Privacidad:** las estadísticas no muestran títulos ni mensajes.
@@ -240,5 +247,7 @@ Se probaron el acceso sin sesión (19/19), conversaciones y chat (12/12), admini
 - Los bloques de código no tienen resaltado de sintaxis ni botón para copiar.
 - Con la sesión vencida, el chat muestra el error pero no redirige al login.
 - Sin *streaming*, límite de peticiones ni desactivación de usuarios.
+- El enlace de recuperación debe abrirse en el mismo navegador donde se pidió.
+- El envío de correos depende del servicio de Supabase y de sus límites.
 - Sin pruebas automatizadas en el repositorio.
 - La configuración del seed en `package.json` quedará obsoleta en Prisma 7.

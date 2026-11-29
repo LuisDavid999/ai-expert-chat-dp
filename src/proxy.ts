@@ -42,7 +42,9 @@ export async function proxy(request: NextRequest) {
   };
 
   if (!user) {
-    return matches(path, ["/chat", "/admin"]) ? redirectTo("/login") : response;
+    return matches(path, ["/chat", "/admin", "/account"])
+      ? redirectTo("/login")
+      : response;
   }
 
   if (matches(path, ["/login", "/register"])) {

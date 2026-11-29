@@ -14,6 +14,42 @@ export const loginSchema = z.object({
     .max(72, "La contraseña es demasiado larga."),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string({ error: "Escribe tu contraseña actual." })
+      .min(1, "Escribe tu contraseña actual.")
+      .max(72, "La contraseña actual es demasiado larga."),
+    newPassword: z
+      .string({ error: "Escribe la nueva contraseña." })
+      .min(8, "La nueva contraseña debe tener al menos 8 caracteres.")
+      .max(72, "La nueva contraseña es demasiado larga."),
+    confirmPassword: z.string({ error: "Confirma la nueva contraseña." }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    error: "La confirmación no coincide con la nueva contraseña.",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    error: "La nueva contraseña debe ser distinta de la actual.",
+    path: ["newPassword"],
+  });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: z
+      .string({ error: "Escribe la nueva contraseña." })
+      .min(8, "La nueva contraseña debe tener al menos 8 caracteres.")
+      .max(72, "La nueva contraseña es demasiado larga."),
+    confirmPassword: z.string({ error: "Confirma la nueva contraseña." }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    error: "La confirmación no coincide con la nueva contraseña.",
+    path: ["confirmPassword"],
+  });
+
 export const registerSchema = z.object({
   name: z
     .string({ error: "El nombre es obligatorio." })

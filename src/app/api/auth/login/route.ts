@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { RECOVERY_COOKIE } from "@/features/auth/recovery";
 import { loginSchema } from "@/features/auth/schemas";
 import { errorResponse, HttpError, parseBody } from "@/lib/http";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +25,9 @@ export async function POST(request: Request) {
 
       throw new HttpError(502, "No se pudo iniciar sesión. Intenta de nuevo.");
     }
+
+    // Un ingreso normal anula cualquier permiso de recuperación pendiente.
+    (await cookies()).delete(RECOVERY_COOKIE);
 
     return Response.json({ ok: true });
   } catch (error) {

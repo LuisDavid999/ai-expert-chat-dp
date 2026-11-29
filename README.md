@@ -18,6 +18,7 @@ Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 ## Funcionalidades
 
 - Landing page, registro, inicio de sesión y protección de rutas.
+- Cambio de contraseña desde la página **Cuenta** y recuperación de contraseña olvidada por correo.
 - Roles `ADMIN` y `USER`, validados en el backend.
 - Chat con historial propio y eliminación de conversaciones.
 - Asistente especializado mediante System Prompt configurable.
