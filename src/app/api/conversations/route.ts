@@ -1,49 +1,32 @@
+import { requireUser } from "@/features/auth/session";
+import { createConversationSchema } from "@/features/conversations/schemas";
+import {
+  createConversation,
+  listConversations,
+} from "@/features/conversations/service";
+import { errorResponse, parseBody } from "@/lib/http";
 
-import { conversations } from "@/lib/conversations/store";
-
+// Conversaciones propias, sin mensajes
 export async function GET() {
-  return Response.json({ conversations });
+  try {
+    const user = await requireUser();
+    const conversations = await listConversations(user.id);
+
+    return Response.json({ conversations });
+  } catch (error) {
+    return errorResponse(error, "No se pudieron cargar las conversaciones.");
+  }
 }
 
+// Crea una conversación vacía; los mensajes se envían por /api/chat
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const user = await requireUser();
+    const { title } = await parseBody(request, createConversationSchema);
+    const conversation = await createConversation(user.id, title);
 
-    const message =
-      typeof body.message === "string" ? body.message.trim() : "";
-
-    if (!message) {
-      return Response.json(
-        { error: "El mensaje no puede estar vacío." },
-        { status: 400 }
-      );
-    }
-
-    const conversation = {
-      id: crypto.randomUUID(),
-      title: message.slice(0, 40),
-      messages: [
-        {
-          id: Date.now(),
-          role: "user" as const,
-          content: message,
-        },
-      ],
-      createdAt: new Date().toISOString(),
-    };
-
-    conversations.push(conversation);
-
-    return Response.json(
-      { conversation },
-      { status: 201 }
-    );
+    return Response.json({ conversation }, { status: 201 });
   } catch (error) {
-    console.error("Error creando conversación:", error);
-
-    return Response.json(
-      { error: "No se pudo crear la conversación." },
-      { status: 500 }
-    );
+    return errorResponse(error, "No se pudo crear la conversación.");
   }
 }

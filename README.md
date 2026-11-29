@@ -1,6 +1,6 @@
 # AI Expert Chat
 
-Aplicación web Full Stack tipo chat con un asistente de IA especializado en **[ESPECIALIDAD — completar]**.
+Aplicación web Full Stack tipo chat con un asistente de IA especializado en **programación y desarrollo de software**.
 Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
 - **Demo en producción:** [URL de Vercel — completar]
@@ -24,13 +24,13 @@ Proyecto integrador de Ingeniería Web (Taller 2 + Proyecto IA).
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript · TailwindCSS · API Routes · Supabase (PostgreSQL + Auth) · Prisma · [Proveedor de IA] · Vercel.
+Next.js (App Router) · React · TypeScript · TailwindCSS · API Routes · Supabase (PostgreSQL + Auth) · Prisma · Gemini · Vercel.
 
 ## Requisitos previos
 
-- Node.js 20 o superior
+- Node.js 22
 - Cuenta en Supabase y proyecto creado
-- API key del proveedor de IA elegido
+- API key de Google AI Studio (Gemini)
 
 ## Instalación y ejecución local
 
@@ -38,15 +38,15 @@ Next.js (App Router) · React · TypeScript · TailwindCSS · API Routes · Supa
 git clone <URL-DEL-REPO>
 cd ai-expert-chat
 npm install
-cp .env.example .env.local     # completar los valores (ver sección Variables de entorno)
-npx prisma migrate dev         # crea las tablas
-npx prisma db seed             # crea el usuario ADMIN inicial
+cp .env.example .env           # completar los valores (ver sección Variables de entorno)
+npm run db:deploy              # crea las tablas
+npm run db:seed                # crea el ADMIN y la configuración del asistente
 npm run dev                    # http://localhost:3000
 ```
 
 ## Variables de entorno
 
-Ver [.env.example](.env.example). **Nunca** subir `.env.local` ni claves reales al repositorio.
+Ver [.env.example](.env.example). **Nunca** subir `.env` ni claves reales al repositorio.
 
 ## Scripts
 
@@ -55,8 +55,10 @@ Ver [.env.example](.env.example). **Nunca** subir `.env.local` ni claves reales 
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Build de producción |
 | `npm run lint` | Linter |
-| `npm test` | Pruebas |
-| `npx prisma studio` | Explorar la base de datos |
+| `npm run db:deploy` | Aplicar las migraciones |
+| `npm run db:seed` | Crear el ADMIN inicial |
+| `npm run db:status` | Estado de las migraciones |
+| `npm run db:studio` | Explorar la base de datos |
 
 ## Documentación
 
@@ -68,7 +70,25 @@ Ver [.env.example](.env.example). **Nunca** subir `.env.local` ni claves reales 
 
 ## Despliegue
 
-[Pasos de despliegue en Vercel y variables configuradas — completar]
+1. Aplicar la base de datos desde un equipo con el `.env` completo: `npm run db:deploy` y `npm run db:seed`.
+2. En Vercel, importar el repositorio con el preset **Next.js** (comandos por defecto). La región (`pdx1`) está fijada en [vercel.json](vercel.json), cerca de la base de datos.
+3. Antes del primer despliegue, agregar estas variables de entorno:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | Transaction pooler (puerto 6543, `?pgbouncer=true`) |
+| `DIRECT_URL` | Session pooler (puerto 5432) |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave publishable |
+| `AI_PROVIDER` | `gemini` |
+| `GEMINI_API_KEY` | Clave de Google AI Studio |
+
+`SUPABASE_SERVICE_ROLE_KEY` y `SEED_ADMIN_*` solo las usa el seed: **no** se agregan en Vercel.
+
+4. En Supabase, **Authentication → URL Configuration**: poner la URL de producción en *Site URL* y agregar `https://<tu-app>.vercel.app/api/auth/callback` en *Redirect URLs*.
+5. Verificar en producción: registro, inicio de sesión, chat, borrado, panel de administración y que un USER no entra a `/admin`.
+
+Las variables `NEXT_PUBLIC_*` se fijan al compilar: si cambian, hay que volver a desplegar.
 
 ## Credenciales de demostración
 

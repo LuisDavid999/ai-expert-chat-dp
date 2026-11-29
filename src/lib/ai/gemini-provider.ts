@@ -1,38 +1,47 @@
+import { ApiError, GoogleGenAI } from "@google/genai";
+import {
+  AIProviderError,
+  type AIErrorKind,
+  type AIMessage,
+  type AIProvider,
+  type AssistantSettings,
+} from "./AIProvider";
 
-import { GoogleGenAI } from "@google/genai";
-import type { AIProvider, AIMessage } from "./AIProvider";
+// Por intento. Con un reintento queda por debajo de maxDuration en /api/chat.
+const TIMEOUT_MS = 25_000;
 
-const SYSTEM_INSTRUCTION = `
-Eres AI Expert Chat, un asistente experto en programación
-y desarrollo de software.
+function errorKind(error: unknown): AIErrorKind {
+  if (error instanceof ApiError) {
+    if (error.status === 429) return "rate_limit";
+    if (error.status === 408 || error.status === 504) return "timeout";
+    return "unavailable";
+  }
 
-Tus funciones son:
-- Explicar conceptos de programación.
-- Generar y revisar código.
-- Detectar y corregir errores.
-- Ayudar con frontend, backend, bases de datos y APIs.
-- Enseñar buenas prácticas de desarrollo.
-
-Responde en español, con explicaciones claras,
-ejemplos prácticos y código organizado.
-Adapta tus respuestas al nivel del usuario.
-`;
+  const name = error instanceof Error ? error.name : "";
+  return name === "AbortError" || name === "TimeoutError"
+    ? "timeout"
+    : "unavailable";
+}
 
 export class GeminiProvider implements AIProvider {
   async generateResponse(
     message: string,
-    history: AIMessage[] = []
+    history: AIMessage[],
+    settings: AssistantSettings
   ): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      throw new Error("No está configurada GEMINI_API_KEY.");
+      throw new AIProviderError(
+        "unavailable",
+        new Error("No está configurada GEMINI_API_KEY.")
+      );
     }
 
     const ai = new GoogleGenAI({ apiKey });
 
     const contents = [
-      ...history.slice(-10).map((item) => ({
+      ...history.map((item) => ({
         role: item.role === "assistant" ? "model" : "user",
         parts: [{ text: item.content }],
       })),
@@ -42,20 +51,33 @@ export class GeminiProvider implements AIProvider {
       },
     ];
 
-    const response = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      contents,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-      },
-    });
+    try {
+      const response = await ai.models.generateContent({
+        model: settings.model,
+        contents,
+        config: {
+          systemInstruction: settings.systemPrompt,
+          temperature: settings.temperature,
+          httpOptions: {
+            timeout: TIMEOUT_MS,
+            // Un reintento ante fallos temporales del servidor.
+            retryOptions: {
+              attempts: 2,
+              httpStatusCodes: [500, 502, 503, 504],
+            },
+          },
+        },
+      });
 
-    const reply = response.text?.trim();
+      const reply = response.text?.trim();
 
-    if (!reply) {
-      throw new Error("Gemini no generó una respuesta.");
+      if (!reply) {
+        throw new Error("Gemini no generó una respuesta.");
+      }
+
+      return reply;
+    } catch (error) {
+      throw new AIProviderError(errorKind(error), error);
     }
-
-    return reply;
   }
 }
