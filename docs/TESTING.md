@@ -117,7 +117,7 @@ Revisado en el navegador a 375 px con una respuesta simulada.
 
 ## 3. Pruebas en producción
 
-Aplicación: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). La dirección cambió durante ese día: las capturas 01 a 12 y sus pruebas se hicieron en la dirección anterior; las capturas 13 a 15 y la repetición de las pruebas sin sesión, en la actual.
+Aplicación: https://ai-expert-chat-dp.vercel.app (29 de noviembre de 2026). La dirección cambió durante ese día: las capturas 01 a 12 y sus pruebas se hicieron en la dirección anterior; las capturas 13 a 26 y la repetición de las pruebas sin sesión, en la actual.
 
 ### Lista de verificación
 
@@ -180,6 +180,20 @@ Se creó una conversación de prueba con el usuario normal y se eliminó desde l
 | La API de administración con esta cuenta | 403 |
 
 Se probó con una sola dirección. Supabase documenta que su correo integrado tiene restricciones de destinatarios y de cantidad.
+
+### Funcionamiento del chat
+
+Segunda ronda, con una sesión real de `USER` y Gemini real. Detalle y capturas 16 a 26 en [evidencia/pruebas-chat.md](evidencia/pruebas-chat.md).
+
+| Grupo | Resultado |
+|---|---|
+| Respuesta con formato, contexto, tema ajeno e instrucciones internas | Correcto; en el contexto entendió la referencia, pero usó otra lista de números |
+| Historial tras recargar, varias líneas y mensaje vacío | Correcto |
+| Fallo simulado en el navegador y reintento real | Correcto, sin duplicar la pregunta |
+| Validaciones del servidor (vacío, demasiado largo, identificador no válido, conversación inexistente) | 400, 400, 400 y 404 |
+| Móvil emulado a 375 px | Correcto, sin desplazamiento horizontal de la página |
+
+Pendientes de mejora: la pantalla no baja sola hasta el mensaje nuevo, y la caja de texto no crece cuando una línea larga se ajusta sola.
 
 ### Capturas
 
