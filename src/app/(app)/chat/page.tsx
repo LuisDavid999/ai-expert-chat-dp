@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MarkdownMessage } from "@/features/chat/components/MarkdownMessage";
 
 type Message = {
@@ -24,6 +24,22 @@ export default function ChatPage() {
   const [error, setError] = useState("");
   // Solo afecta a pantallas pequeñas; en escritorio el historial siempre se ve.
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const messageListRef = useRef<HTMLDivElement>(null);
+
+  // Baja hasta lo nuevo. Si lo último es una respuesta, se detiene donde
+  // empieza para poder leerla desde la primera línea.
+  useEffect(() => {
+    const list = messageListRef.current;
+    if (!list) return;
+
+    if (!error && messages.at(-1)?.role === "assistant") {
+      const reply = list.children[messages.length - 1];
+      list.scrollTop +=
+        reply.getBoundingClientRect().top - list.getBoundingClientRect().top - 16;
+    } else {
+      list.scrollTop = list.scrollHeight;
+    }
+  }, [messages, isLoading, error]);
 
   useEffect(() => {
     if (!isHistoryOpen) return;
@@ -331,7 +347,10 @@ export default function ChatPage() {
           </div>
         </header>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
+        <div
+          ref={messageListRef}
+          className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6"
+        >
           {messages.length === 0 ? (
             <div className="m-auto text-center">
               <h2 className="mb-3 text-2xl font-bold">
