@@ -193,7 +193,20 @@ Segunda ronda, con una sesión real de `USER` y Gemini real. Detalle y capturas 
 | Validaciones del servidor (vacío, demasiado largo, identificador no válido, conversación inexistente) | 400, 400, 400 y 404 |
 | Móvil emulado a 375 px | Correcto, sin desplazamiento horizontal de la página |
 
-Pendientes de mejora: la pantalla no baja sola hasta el mensaje nuevo, y la caja de texto no crece cuando una línea larga se ajusta sola.
+Pendiente de mejora: la caja de texto no crece cuando una línea larga se ajusta sola.
+
+#### Desplazamiento automático
+
+En esa ronda la pantalla no bajaba sola hasta el mensaje nuevo. Se corrigió después y se probó en local, en una página temporal con **datos y respuestas simulados**, a 960 px y 375 px.
+
+| Caso | Resultado |
+|---|---|
+| Enviar o reintentar un mensaje | Baja hasta el mensaje y el indicador de espera |
+| Llega una respuesta larga o se abre una conversación | Queda al comienzo de la última respuesta |
+| Llega una respuesta corta o un error | Se ve completo, al final |
+| Subir a releer y escribir un borrador | La pantalla no se mueve |
+
+Lo probado en escritorio fueron los cuatro casos; en móvil, el envío, la respuesta larga y la apertura de una conversación.
 
 ### Capturas
 

@@ -39,7 +39,7 @@ Tras estas peticiones la conversación usada conservó los mismos 4 mensajes.
 
 ### Observaciones
 
-- La pantalla **no se desplaza sola** hasta el mensaje nuevo: en conversaciones largas hay que bajar manualmente.
+- La pantalla no se desplazaba sola hasta el mensaje nuevo. **Se corrigió después de esta ronda** (ver [TESTING.md](../TESTING.md#desplazamiento-automático)); las capturas muestran la versión anterior a la corrección.
 - La caja de texto crece con los saltos de línea, pero no cuando una línea larga se ajusta sola.
 
 ### Sobre el fallo simulado
